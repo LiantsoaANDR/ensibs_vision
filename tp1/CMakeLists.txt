@@ -9,4 +9,7 @@ include_directories(include)
 add_executable(hello src/hello.cpp)
 
 # Configuration de l'édition de liens
+# CImg utilise X11 comme backend d'affichage sous Linux (CImgDisplay, les
+# fenêtres, la souris) -> il faut lier X11. Il crée aussi un thread dédié pour
+# gérer ces fenêtres de façon asynchrone -> il faut lier pthread.
 target_link_libraries(hello pthread X11)

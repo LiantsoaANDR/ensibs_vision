@@ -14,8 +14,9 @@ int main(int argc, char** argv )
         cout << "Could not open reference " << endl;
         return -1;
     }
-    //force le flux MJPEG (moins de bande passante que le flux brut YUYV,
-    //ce qui évite la corruption de trames via le pont USB/IP de WSL)
+    //Force le flux MJPEG : le flux brut YUYV sature la bande passante du pont
+    //USB/IP de WSL et corrompt des trames (image verte/noire). Le MJPEG est
+    //compressé donc plus léger et stable à travers ce pont réseau.
     cap.set(CAP_PROP_FOURCC, VideoWriter::fourcc('M','J','P','G'));
     cap.set(CAP_PROP_FRAME_WIDTH, 640);
     cap.set(CAP_PROP_FRAME_HEIGHT, 480);
@@ -32,8 +33,14 @@ int main(int argc, char** argv )
     }
 
     tm.start();//début de la mesure du temps de traitement de la frame
-    cvtColor(imgOriginal, imgGRAY, cv::COLOR_RGB2GRAY);//Convert the image to gray levels
-    threshold( imgGRAY, imgBIN, 128, 255, 0 );//threshold the gray image as to binarize it
+    //OpenCV stocke nativement les frames en BGR (et non RGB) : utiliser
+    //COLOR_BGR2GRAY applique les bons poids de luminance à chaque canal.
+    //Avec RGB2GRAY, les poids du rouge et du bleu seraient intervertis
+    //(erreur silencieuse, pas de plantage, mais gris légèrement faussé).
+    cvtColor(imgOriginal, imgGRAY, cv::COLOR_BGR2GRAY);
+    //Seuil fixe à 128 (moitié de l'échelle 0-255) : binarisation simple,
+    //tout pixel plus clair que le gris moyen devient blanc, le reste noir.
+    threshold( imgGRAY, imgBIN, 128, 255, 0 );
     tm.stop();//fin de la mesure
 
     double frameTimeMs = tm.getTimeMilli();
