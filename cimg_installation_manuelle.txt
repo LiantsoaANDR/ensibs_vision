@@ -1,0 +1,73 @@
+=====================================================================
+ INSTALLER CImg.h MANUELLEMENT (sans gestionnaire de paquets / sans apt)
+=====================================================================
+
+A utiliser si `sudo apt install cimg-dev` ne marche pas (ex: "apt :
+commande introuvable" - distro qui n'est pas basee Debian/Ubuntu) et que tu
+n'as pas trouve/installe l'equivalent pour ta distro (dnf/pacman/zypper).
+
+---------------------------------------------------------------------
+1) Verifier si CImg.h est deja present sur le systeme
+---------------------------------------------------------------------
+    test -f /usr/include/CImg.h && echo "CImg.h present" || echo "CImg.h MANQUANT"
+
+ou pour chercher partout (plus lent) :
+    find / -iname "CImg.h" 2>/dev/null
+
+---------------------------------------------------------------------
+2) Telecharger CImg.h
+---------------------------------------------------------------------
+Le fichier a recuperer est le header officiel CImg.h du depot GitHub du
+projet CImg (GreycLab/CImg). Un seul fichier .h, pas de compilation requise
+pour l'obtenir.
+
+---------------------------------------------------------------------
+3) Ou le placer une fois telecharge
+---------------------------------------------------------------------
+
+OPTION A - tout le systeme (recommande : un seul exemplaire sert a tous
+les projets du depot qui en ont besoin, tp1/ et tp3_cimg/) :
+
+    sudo cp CImg.h /usr/local/include/
+
+/usr/local/include est cherche par defaut par le compilateur sur Linux,
+aucune modification de CMakeLists.txt necessaire.
+
+OPTION B - juste pour un projet, sans sudo :
+
+Chaque CMakeLists.txt concerne (tp1/CMakeLists.txt et
+tp3_cimg/CMakeLists.txt) contient deja la ligne `include_directories(include)`
+qui pointe vers un dossier "include" RELATIF a l'endroit ou se trouve ce
+CMakeLists.txt - PAS le meme dossier que CMakeLists.txt lui-meme.
+
+Structure attendue, exemple pour tp1 :
+
+    tp1/
+    ├── CMakeLists.txt
+    ├── include/
+    │   └── CImg.h      <- le fichier va ici, pas a cote de CMakeLists.txt
+    └── src/
+        └── hello.cpp
+
+Commandes (depuis le dossier du projet, ex. tp1/) :
+
+    mkdir -p include
+    cp /chemin/vers/CImg.h include/
+
+A refaire separement pour tp3_cimg/ (son propre include/CImg.h, independant
+de celui de tp1/) si l'option A (systeme) n'a pas ete utilisee.
+
+---------------------------------------------------------------------
+4) Autre dependance a verifier en meme temps : ImageMagick
+---------------------------------------------------------------------
+CImg ne decode pas nativement le JPEG/PNG : il appelle en coulisse la
+commande `convert`/`magick` d'ImageMagick au moment de l'execution (pas a
+la compilation). Verifier :
+
+    which convert
+
+Si absent, l'installer avec le gestionnaire de paquets disponible sur la
+distro (apt/dnf/pacman/zypper) - voir SETUP_NOUVEAU_PC.txt pour le detail
+par distro.
+
+=====================================================================
