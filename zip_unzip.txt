@@ -1,0 +1,26 @@
+=====================================================================
+ ZIP / UNZIP SOUS LINUX
+=====================================================================
+
+Compresser (creer un .zip) :
+
+    zip archive.zip fichier1 fichier2
+    zip -r archive.zip mon_dossier/      " -r = recursif, pour un dossier entier
+
+Decompresser :
+
+    unzip archive.zip                    " extrait dans le dossier courant
+    unzip archive.zip -d /chemin/cible   " extrait vers un dossier precis
+
+Si zip/unzip ne sont pas installes (message "commande introuvable") :
+
+    sudo apt install zip unzip
+
+Autres cas utiles :
+- Lister le contenu sans extraire : unzip -l archive.zip
+- Ecraser sans demander confirmation : unzip -o archive.zip
+- Format .tar.gz (plus courant nativement sous Linux) :
+    tar -czvf archive.tar.gz mon_dossier/   " compresser
+    tar -xzvf archive.tar.gz                " extraire
+
+=====================================================================
