@@ -1,0 +1,196 @@
+=====================================================================
+ SETUP SUR UN NOUVEAU PC LINUX - ensibs_vision (TP1 CImg, TP2/TP3 OpenCV)
+=====================================================================
+
+Ordre a suivre. Les commandes "sudo" doivent etre lancees par toi-meme
+dans un terminal, pas par un agent.
+
+PC Linux natif : pas de WSL, pas de WSLg, pas de usbipd-win. L'affichage
+graphique (X11/Wayland) et la webcam (/dev/video0) sont directement
+disponibles si tu es en session de bureau normale (pas en SSH pur sans
+forwarding X).
+
+---------------------------------------------------------------------
+1) Cloner le depot
+---------------------------------------------------------------------
+[ ] cd ~
+    git clone https://github.com/LiantsoaANDR/ensibs_vision.git
+    cd ensibs_vision
+
+[ ] Authentification Git : si le depot est prive, Git demandera un
+    identifiant/token au premier push-pull. Utiliser un Personal Access
+    Token GitHub (ou mieux, une cle SSH) - ne PAS coller de token en clair
+    dans une URL de remote stockee sur un PC partage.
+
+[ ] Check : `git status` affiche "working tree clean" et
+    `git log --oneline -5` montre les commits attendus.
+
+---------------------------------------------------------------------
+2) Dependances systeme
+---------------------------------------------------------------------
+Les noms de paquets ci-dessous sont pour une distro basee Debian/Ubuntu
+(apt). Adapter si autre distro (dnf/yum pour Fedora, pacman pour Arch,
+etc. - chercher les paquets -devel/-dev equivalents).
+
+[ ] sudo apt update
+[ ] sudo apt install -y build-essential cmake \
+        libx11-dev libjpeg-dev libpng-dev libxext-dev \
+        libopencv-dev v4l-utils
+
+    - build-essential/cmake : compilation C++ (TP1/TP2/TP3)
+    - libx11-dev/libjpeg-dev/libpng-dev/libxext-dev : CImg (TP1), affichage
+      X11 + chargement d'images
+    - libopencv-dev : OpenCV C++ (TP2, TP3)
+    - v4l-utils : debug webcam (v4l2-ctl), si besoin
+
+[ ] Check : `pkg-config --modversion opencv4` affiche une version
+[ ] Check : `g++ --version` et `cmake --version` fonctionnent
+[ ] Check : `echo $DISPLAY` affiche quelque chose (session graphique active)
+
+---------------------------------------------------------------------
+3) Webcam (necessaire pour TP2, pas pour TP1/TP3)
+---------------------------------------------------------------------
+[ ] Verifier que la webcam est vue par le systeme :
+    ls -la /dev/video0
+    (si absent : `v4l2-ctl --list-devices` pour voir quel /dev/videoN
+    correspond a la bonne camera - adapter l'index dans capture.cpp /
+    detect_single.cpp / detect_multi.cpp si ce n'est pas 0)
+
+[ ] Si "Permission denied" sur /dev/video0, ajouter l'utilisateur au
+    groupe video (souvent deja fait par defaut sur un PC perso) :
+    sudo usermod -aG video $USER
+    puis se deconnecter/reconnecter de la session (ou redemarrer) pour que
+    le changement de groupe prenne effet.
+
+[ ] Check : `ls -la /dev/video0` accessible sans sudo.
+
+---------------------------------------------------------------------
+4) TP1 - CImg (Hello World, bruitage, filtres, gris, seuillage)
+---------------------------------------------------------------------
+Commandes exactes (build "in-source", a la racine du dossier tp1) :
+
+    cd ~/ensibs_vision/tp1
+    cmake -DCMAKE_BUILD_TYPE=Release .
+    make
+    ./bin/Release/hello
+
+Sortie attendue de `cmake -DCMAKE_BUILD_TYPE=Release .` (en resume) :
+
+    -- The C compiler identification is GNU x.y.z
+    -- The CXX compiler identification is GNU x.y.z
+    -- Configuring done (...)
+    -- Generating done (...)
+    -- Build files have been written to: /home/.../ensibs_vision/tp1
+
+Sortie attendue de `make` :
+
+    [ 50%] Building CXX object CMakeFiles/hello.dir/src/hello.cpp.o
+    [100%] Linking CXX executable bin/Release/hello
+    [100%] Built target hello
+
+[ ] cd ~/ensibs_vision/tp1
+[ ] cmake -DCMAKE_BUILD_TYPE=Release .
+[ ] make
+[ ] ./bin/Release/hello
+[ ] Check : une fenetre s'ouvre avec l'image Lena + texte "Hello World" en
+    violet. Fermer la fenetre / appuyer une touche pour continuer.
+
+    (Les livrables 2 a 5 sont dans tp1/livrable/livrable_N/hello.cpp -
+    chacun est un instantane du code a cette etape, a recompiler separement
+    si besoin de les rejouer individuellement.)
+
+Aucune modification de CMakeLists.txt necessaire normalement (TP1
+n'utilise pas OpenCV, seulement X11/pthread presents par defaut sur toute
+distro Linux avec les paquets de l'etape 2 installes).
+
+---------------------------------------------------------------------
+5) TP2 - OpenCV webcam (capture, detection 1 personne, multi-personnes)
+---------------------------------------------------------------------
+[ ] Verifier d'abord l'etape 3) (webcam accessible)
+
+Commandes exactes :
+
+    cd ~/ensibs_vision/tp2
+    cmake -DCMAKE_BUILD_TYPE=Release .
+    make
+    ./bin/Release/capt
+    ./bin/Release/detect_single
+    ./bin/Release/detect_multi
+
+Sortie attendue de `cmake` (ligne specifique a verifier, prouve qu'OpenCV
+est bien trouve) :
+
+    -- Found OpenCV: /usr (found version "4.x.y")
+
+[ ] cmake -DCMAKE_BUILD_TYPE=Release .
+[ ] make
+[ ] ./bin/Release/capt
+[ ] Check : 3 fenetres (couleur/gris/binaire) s'affichent correctement
+    (le forçage MJPEG/640x480 dans le code visait surtout un bug specifique
+    a WSL/usbipd ; sur un PC Linux natif la webcam devrait deja etre
+    stable, mais ca ne change rien si ca reste actif). Temps de traitement
+    affiche en overlay. ESC ou 'q' pour quitter.
+[ ] ./bin/Release/detect_single
+    Check : rectangle vert qui suit une silhouette en mouvement devant la
+    camera, apres ~1 seconde de warm-up (laisser l'auto-exposition se
+    stabiliser avant de bouger).
+[ ] ./bin/Release/detect_multi
+    Check : une boite par personne/silhouette distincte + compteur
+    "personnes: N" correct.
+
+Aucune modification de CMakeLists.txt necessaire normalement. Seule
+modification de CODE (pas de CMakeLists) potentiellement necessaire : si
+`./bin/Release/capt` affiche "Error retrieving frame" / "Could not open
+reference", la webcam n'est pas au device index 0. Dans
+tp2/src/capture.cpp, tp2/src/detect_single.cpp, tp2/src/detect_multi.cpp,
+chercher la ligne `VideoCapture cap(0);` et remplacer le 0 par l'index
+trouve avec `v4l2-ctl --list-devices` (ex: `VideoCapture cap(1);`), puis
+refaire `make`.
+
+---------------------------------------------------------------------
+6) TP3 - Encadrer les cellules (image statique, pas de webcam)
+---------------------------------------------------------------------
+Commandes exactes :
+
+    cd ~/ensibs_vision/tp3
+    cmake -DCMAKE_BUILD_TYPE=Release .
+    make
+    ./bin/Release/encadrer_cellules
+
+[ ] cmake -DCMAKE_BUILD_TYPE=Release .
+[ ] make
+[ ] ./bin/Release/encadrer_cellules
+[ ] Check : affiche "Cellules detectees : 9" dans le terminal, fichier
+    tp3/output/cellules_encadrees.jpg genere avec 9 boites vertes numerotees
+    sur l'image de cellules.
+
+Aucune modification de CMakeLists.txt necessaire normalement.
+
+---------------------------------------------------------------------
+7) Si CMake ne trouve pas OpenCV ("Could NOT find OpenCV")
+---------------------------------------------------------------------
+Ca arrive si libopencv-dev n'est pas installe (retour a l'etape 2), ou si
+OpenCV a ete installe a un endroit non standard (compile depuis les
+sources, installe via conda/pip, etc.) que `find_package` ne detecte pas
+tout seul via pkg-config. Dans ce cas, PAS besoin de reecrire le
+CMakeLists.txt : juste repasser le chemin d'installation d'OpenCV a cmake
+lors de la configuration, par exemple :
+
+    cmake -DCMAKE_BUILD_TYPE=Release -DOpenCV_DIR=/chemin/vers/opencv/lib/cmake/opencv4 .
+
+(remplacer le chemin par celui ou se trouve reellement le fichier
+OpenCVConfig.cmake sur cette machine, trouvable avec :
+`find / -name "OpenCVConfig.cmake" 2>/dev/null`).
+
+Si malgre tout ca ne suffit pas, c'est le seul cas ou une ligne du
+CMakeLists.txt pourrait avoir besoin d'etre ajustee : ajouter
+`set(OpenCV_DIR "/chemin/trouve")` juste avant la ligne
+`find_package(OpenCV REQUIRED)`.
+
+---------------------------------------------------------------------
+8) Sujets PDF (pour reference, pas d'action a faire)
+---------------------------------------------------------------------
+tp1/sujet_TP1.pdf et tp2/sujet_TP2.pdf contiennent les enonces originaux.
+tp3 n'a pas d'enonce (sujet libre, voir tp3/note.md).
+
+=====================================================================
