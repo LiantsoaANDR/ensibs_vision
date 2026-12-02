@@ -45,8 +45,33 @@ l'image (légende/texte d'agence photo), qui n'est pas du tissu.
      itérations), suffisante pour relier les tracés de parois proches sans
      créer de fusions indésirables.
 
-3. **`findContours`** sur le masque inversé (intérieur de cellule = blob
-   connecté), `RETR_EXTERNAL` + `CHAIN_APPROX_SIMPLE`.
+3. **Étiquetage en composantes connexes** sur le masque inversé (intérieur de
+   cellule = blob connecté) : **implémenté à la main par inondation (BFS)**
+   plutôt qu'avec `cv::findContours`, en s'inspirant d'un code camarade de
+   promo (`vision_code_a_inspirer.cpp`, base CImg) qui construit ses objets
+   ainsi — parcours pixel par pixel, dès qu'un pixel du masque n'est pas
+   encore étiqueté on inonde tout son groupe connecté (8-connexité) avec une
+   file, en cumulant aire, boîte englobante et centre de gravité au passage.
+   Le code du camarade utilisait en plus un seuillage d'Otsu global brut
+   pour construire son masque : essayé tel quel sur cette image (voir plus
+   bas), ça ne fonctionne pas pour délimiter des cellules — le prétraitement
+   par parois (flou fort + Canny + dilatation, point 2 ci-dessus) a donc été
+   conservé, seule l'étape d'étiquetage finale reprend son algorithme.
+   Reprises aussi de son style d'annotation : point rouge au centre de
+   gravité de chaque cellule, et croix magenta sur la plus petite cellule
+   retenue (met en évidence l'objet limite pour juger si les bornes d'aire
+   sont bien choisies).
+
+### Essai du seuillage Otsu global brut (code camarade tel quel)
+Le code source du camarade (seuillage d'Otsu sur l'image entière + inversion
+automatique objet clair/sombre + étiquetage BFS, sans prétraitement parois)
+a été testé directement sur `image_cellule.jpg` avant d'adapter l'approche :
+résultat = **24 objets détectés, mais ce sont les noyaux sombres** (aires
+~100-3400) **et le bandeau de légende** (aire 113511), pas les cellules. Le
+seuillage global ne sépare pas parois/cytoplasme (niveaux de gris trop
+proches sur l'ensemble de l'image) ; c'est pour cette raison précise que le
+masque de parois (flou fort + Canny) a été gardé de la version précédente
+plutôt que de repartir d'un seuillage global simple.
 
 4. **Filtrage par aire** : bornes déterminées empiriquement en observant la
    distribution réelle des aires de contours sur cette image —

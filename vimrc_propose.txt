@@ -1,0 +1,93 @@
+=====================================================================
+ CONFIGURATION VIM PROPOSEE (pour editer le code C++ de ce depot)
+=====================================================================
+
+Installation : copier ce contenu (sans ce bandeau d'en-tete) dans
+~/.vimrc sur la machine Linux, par exemple :
+
+    cat vimrc_propose.txt | tail -n +20 > ~/.vimrc
+
+(ou plus simple : ouvrir ~/.vimrc avec un editeur et coller les lignes
+ci-dessous a partir de "syntax on").
+
+Si un ~/.vimrc existe deja et que tu veux juste AJOUTER ces reglages
+sans ecraser le tien, utilise >> a la place de > :
+
+    cat vimrc_propose.txt | tail -n +20 >> ~/.vimrc
+
+---------------------------------------------------------------------
+
+" ===== Affichage =====
+syntax on                  " coloration syntaxique (C/C++, Python, etc.)
+set number                 " numeros de ligne absolus (demande)
+set relativenumber         " + numeros relatifs autour de la ligne courante
+                            " (pratique pour "5j"/"5k" sans compter soi-meme ;
+                            " a enlever si tu preferes juste "set number" seul)
+set ruler                  " position du curseur (ligne,colonne) en bas
+set cursorline              " surligne la ligne courante
+set showcmd                " affiche la commande en cours de frappe
+set wildmenu                " menu de completion pour les commandes (:e, :b, ...)
+set laststatus=2            " barre de statut toujours visible
+
+" ===== Indentation (demande) =====
+set autoindent              " reprend l'indentation de la ligne precedente
+set smartindent             " + heuristique simple pour after { } etc.
+set cindent                 " indentation specifique C/C++ (accolades, cas
+                            " switch, continuation de ligne) - plus adaptee
+                            " que smartindent pour ce depot (TP1/TP2/TP3 en C++)
+set tabstop=4                " une tabulation occupe 4 colonnes a l'affichage
+set shiftwidth=4              " decalage de 4 colonnes pour >> / << / auto-indent
+set expandtab                 " les tabulations tapees deviennent des espaces
+                            " (evite les melages tabs/espaces entre editeurs/
+                            " machines differentes - recommande en equipe)
+set softtabstop=4             " la touche Tab/Backspace agit comme 4 espaces
+
+" ===== Recherche =====
+set incsearch                " surlignage de la recherche au fur et a mesure
+set hlsearch                  " garde tous les resultats de recherche surlignes
+set ignorecase                 " recherche insensible a la casse...
+set smartcase                   " ...sauf si la recherche contient une majuscule
+
+" ===== Confort general =====
+set mouse=a                     " active la souris (selection, redim. de split)
+set clipboard=unnamedplus       " partage le presse-papiers systeme (yank/paste
+                                " entre vim et d'autres applications)
+set scrolloff=5                  " garde 5 lignes de contexte au-dessus/dessous
+                                 " du curseur en scrollant
+set wrap                         " retour a la ligne visuel (pas de coupure
+                                 " reelle du fichier)
+set backspace=indent,eol,start   " backspace sans restriction habituelle de vi
+
+" ===== Fichiers temporaires =====
+set nobackup                     " pas de fichier~ a cote de chaque fichier edite
+set noswapfile                   " pas de .swp (evite les plaintes "fichier deja
+                                 " ouvert" si vim crashe une fois) - a enlever si
+                                 " tu preferes la securite anti-crash du swapfile
+
+" ===== Specifique a ce depot (C++/CMake) =====
+filetype plugin indent on        " active indentation/detection par type de
+                                 " fichier (utile pour .cpp, CMakeLists.txt...)
+autocmd FileType cpp setlocal commentstring=//\ %s
+                                 " commentaire par defaut "// " en C++ (utile
+                                 " avec un plugin de commentaire du type
+                                 " vim-commentary si installe plus tard)
+
+=====================================================================
+ AUTRES OPTIONS COURANTES (desactivees par defaut ci-dessus, a activer
+ toi-meme si tu les veux - pas mises par defaut pour rester simple)
+=====================================================================
+" set number seul (sans relativenumber) si tu ne veux que les numeros
+" absolus :
+"   set number
+"   set norelativenumber
+"
+" Affiche les caracteres invisibles (espaces de fin de ligne, tabs) :
+"   set list
+"   set listchars=tab:>-,trail:.
+"
+" Colonne a 80 caracteres (repere visuel pour la longueur de ligne) :
+"   set colorcolumn=80
+"
+" Sauvegarde automatique en quittant l'insertion (evite de perdre du
+" travail, mais modifie le fichier sur disque plus souvent) :
+"   autocmd InsertLeave * silent! write

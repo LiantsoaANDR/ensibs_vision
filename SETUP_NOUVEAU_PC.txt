@@ -34,18 +34,27 @@ etc. - chercher les paquets -devel/-dev equivalents).
 
 [ ] sudo apt update
 [ ] sudo apt install -y build-essential cmake \
-        libx11-dev libjpeg-dev libpng-dev libxext-dev \
+        cimg-dev libx11-dev libjpeg-dev libpng-dev libxext-dev imagemagick \
         libopencv-dev v4l-utils
 
     - build-essential/cmake : compilation C++ (TP1/TP2/TP3)
+    - cimg-dev : header CImg.h (TP1) - SANS CE PAQUET : erreur de compilation
+      "CImg.h: Aucun fichier ou dossier de ce nom" a la premiere ligne
+      #include "CImg.h" de tp1/src/hello.cpp
     - libx11-dev/libjpeg-dev/libpng-dev/libxext-dev : CImg (TP1), affichage
       X11 + chargement d'images
+    - imagemagick : CImg (TP1) ne decode pas nativement le JPEG/PNG sans ce
+      paquet (il appelle en coulisse la commande `convert`/`magick`) - SANS
+      CE PAQUET : le programme compile mais `image.load("lena.jpg")` echoue
+      a l'execution
     - libopencv-dev : OpenCV C++ (TP2, TP3)
     - v4l-utils : debug webcam (v4l2-ctl), si besoin
 
 [ ] Check : `pkg-config --modversion opencv4` affiche une version
 [ ] Check : `g++ --version` et `cmake --version` fonctionnent
 [ ] Check : `echo $DISPLAY` affiche quelque chose (session graphique active)
+[ ] Check : `test -f /usr/include/CImg.h && echo OK` affiche "OK"
+[ ] Check : `which convert` affiche un chemin (ex: /usr/bin/convert)
 
 ---------------------------------------------------------------------
 3) Webcam (necessaire pour TP2, pas pour TP1/TP3)
@@ -150,7 +159,11 @@ refaire `make`.
 ---------------------------------------------------------------------
 6) TP3 - Encadrer les cellules (image statique, pas de webcam)
 ---------------------------------------------------------------------
-Commandes exactes :
+Deux versions existent, meme sujet, bibliotheques differentes :
+tp3/ (OpenCV) et tp3_cimg/ (CImg, directement inspiree d'un code camarade de
+promo - voir tp3_cimg/note.md pour le detail).
+
+--- Version OpenCV (tp3/) ---
 
     cd ~/ensibs_vision/tp3
     cmake -DCMAKE_BUILD_TYPE=Release .
@@ -164,7 +177,24 @@ Commandes exactes :
     tp3/output/cellules_encadrees.jpg genere avec 9 boites vertes numerotees
     sur l'image de cellules.
 
-Aucune modification de CMakeLists.txt necessaire normalement.
+--- Version CImg (tp3_cimg/) ---
+
+    cd ~/ensibs_vision/tp3_cimg
+    cmake -DCMAKE_BUILD_TYPE=Release .
+    make
+    ./bin/Release/encadrer_cellules
+
+[ ] cmake -DCMAKE_BUILD_TYPE=Release .
+[ ] make
+[ ] ./bin/Release/encadrer_cellules
+[ ] Check : affiche "11 cellule(s) detectee(s)" dans le terminal, fichier
+    tp3_cimg/output/cellules_encadrees.jpg genere (titre jaune en haut a
+    gauche, boites vertes numerotees, point rouge au centre de chaque
+    cellule, croix magenta sur la plus petite cellule retenue).
+
+Aucune modification de CMakeLists.txt necessaire normalement pour les deux
+versions (tp3/ depend d'OpenCV, tp3_cimg/ depend de CImg/X11/pthread comme
+tp1/ - dependances deja listees a l'etape 2).
 
 ---------------------------------------------------------------------
 7) Si CMake ne trouve pas OpenCV ("Could NOT find OpenCV")
@@ -192,5 +222,12 @@ CMakeLists.txt pourrait avoir besoin d'etre ajustee : ajouter
 ---------------------------------------------------------------------
 tp1/sujet_TP1.pdf et tp2/sujet_TP2.pdf contiennent les enonces originaux.
 tp3 n'a pas d'enonce (sujet libre, voir tp3/note.md).
+
+---------------------------------------------------------------------
+9) Configuration Vim (optionnel, confort d'edition)
+---------------------------------------------------------------------
+[ ] Voir vimrc_propose.txt a la racine du depot : set number + indentation
+    C/C++ + quelques reglages de confort, avec instructions d'installation
+    en haut du fichier.
 
 =====================================================================

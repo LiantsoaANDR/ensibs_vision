@@ -1,0 +1,6 @@
+cmake_minimum_required(VERSION 3.10)
+project(tp3_cimg)
+set(EXECUTABLE_OUTPUT_PATH bin/${CMAKE_BUILD_TYPE})
+include_directories(include)
+add_executable(encadrer_cellules src/encadrer_cellules.cpp)
+target_link_libraries(encadrer_cellules pthread X11)
